@@ -1,0 +1,231 @@
+{
+  "output_path": "examples/smart_water_plant_gp4601t.prx",
+  "hmi_model": "GP-4601T",
+  "plc_driver": "MIT_SLMP",
+  "port": "TCP",
+  "comment": "Smart Water Plant HMI",
+  "verify_convert": true,
+  "symbols": [
+    { "name": "Pump1_Start", "data_type": "bit", "address": "[PLC1]M00000", "comment": "1号变频主泵启停命令" },
+    { "name": "Pump1_RunFB", "data_type": "bit", "address": "[PLC1]M00010", "comment": "1号主泵运行反馈" },
+    { "name": "Pump2_Start", "data_type": "bit", "address": "[PLC1]M00001", "comment": "2号辅泵启停命令" },
+    { "name": "Pump2_RunFB", "data_type": "bit", "address": "[PLC1]M00011", "comment": "2号辅泵运行反馈" },
+    { "name": "Dosing_Start", "data_type": "bit", "address": "[PLC1]M00002", "comment": "加药计量泵启停命令" },
+    { "name": "Dosing_RunFB", "data_type": "bit", "address": "[PLC1]M00012", "comment": "加药泵运行反馈" },
+    { "name": "AutoMode", "data_type": "bit", "address": "[PLC1]M00005", "comment": "全自动/手动模式切换" },
+    { "name": "AlarmReset", "data_type": "bit", "address": "[PLC1]M00020", "comment": "系统报警复位" },
+    { "name": "OutletPressure", "data_type": "int16", "address": "[PLC1]D00100", "comment": "管网出口压力(x0.01 MPa)" },
+    { "name": "FlowRate", "data_type": "int16", "address": "[PLC1]D00102", "comment": "实时供水流量(x0.1 m3/h)" },
+    { "name": "CleanTankLevel", "data_type": "int16", "address": "[PLC1]D00104", "comment": "清水池液位(%)" },
+    { "name": "ChemTankLevel", "data_type": "int16", "address": "[PLC1]D00106", "comment": "药箱液位(%)" },
+    { "name": "Pump1Freq", "data_type": "int16", "address": "[PLC1]D00108", "comment": "1号泵运行频率(x0.1 Hz)" },
+    { "name": "PressureSP", "data_type": "int16", "address": "[PLC1]D00200", "retentive": true, "comment": "目标恒压设定(x0.01 MPa)" }
+  ],
+  "text_table": [
+    { "index": 1, "text": "智慧恒压供水监控系统", "en": "Smart Water Plant HMI", "comment": "System Title" },
+    { "index": 2, "text": "工艺总览", "en": "Overview", "comment": "Nav 1" },
+    { "index": 3, "text": "参数设定", "en": "Parameters", "comment": "Nav 2" },
+    { "index": 4, "text": "趋势曲线", "en": "Trends", "comment": "Nav 3" },
+    { "index": 5, "text": "报警中心", "en": "Alarms", "comment": "Nav 4" },
+    { "index": 6, "text": "系统复位确认", "en": "Confirm Reset", "comment": "Popup Title" }
+  ],
+  "sampling_groups": [
+    { "group": 1, "start_address": "[PLC1]D00100", "word_count": 5, "occurrences": 120, "blocks": 1, "cycle_seconds": 1, "comment": "水厂核心工艺趋势采样" }
+  ],
+  "alarm_blocks": [
+    {
+      "block": 1,
+      "enable_history": true,
+      "enable_log": true,
+      "bit_alarms": [
+        { "row": 1, "address": "[PLC1]M00100", "trigger": "on", "message": "E01: 1#变频主泵变频器故障", "level": 1 },
+        { "row": 2, "address": "[PLC1]M00101", "trigger": "on", "message": "E02: 2#辅泵电机热继电器过载", "level": 1 },
+        { "row": 3, "address": "[PLC1]M00102", "trigger": "on", "message": "E03: 管网出口超压保护停机", "level": 1 },
+        { "row": 4, "address": "[PLC1]M00103", "trigger": "on", "message": "E04: 清水池液位过低(防干转)", "level": 1 },
+        { "row": 5, "address": "[PLC1]M00104", "trigger": "on", "message": "E05: 加药箱低液位预警", "level": 2 },
+        { "row": 6, "address": "[PLC1]M00105", "trigger": "on", "message": "E06: 加药计量泵运行异常", "level": 2 },
+        { "row": 7, "address": "[PLC1]M00106", "trigger": "on", "message": "E07: 出水余氯传感超标", "level": 2 },
+        { "row": 8, "address": "[PLC1]M00107", "trigger": "on", "message": "E08: 现场紧急停止按钮已按下", "level": 1 }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "screen_type": "Base",
+      "screen_number": 1,
+      "title": "01_工艺总览",
+      "bg_color": "#0F172A",
+      "parts": [
+        { "type": "rectangle", "x": 0, "y": 0, "width": 800, "height": 54, "fill_color": "#0F2942", "border_color": "#38BDF8", "border_width": 2 },
+        { "type": "text", "x": 18, "y": 12, "width": 440, "height": 30, "text": "智慧恒压供水与加药监控系统 — 工艺总览", "fore_color": "#F8FAFC", "font_size": 20 },
+        { "type": "datetime_display", "x": 580, "y": 10, "width": 205, "height": 34, "show_date": true, "show_time": true, "text_color": "#38BDF8", "bg_color": "#0F2942" },
+
+        { "type": "rectangle", "x": 14, "y": 66, "width": 258, "height": 420, "fill_color": "#1E293B", "border_color": "#334155", "border_width": 1, "corner_length": 6 },
+        { "type": "text", "x": 28, "y": 76, "width": 200, "height": 24, "text": "泵组启停控制区", "fore_color": "#38BDF8", "font_size": 16 },
+        { "type": "bit_switch", "x": 28, "y": 112, "width": 148, "height": 52, "address": "[PLC1]M00000", "action": "reverse", "lamp_enabled": true, "lamp_address": "[PLC1]M00010", "label_off": "1#主泵 停止", "label_on": "1#主泵 运行", "color_off": "#334155", "color_on": "#16A34A", "frame_color": "#94A3B8" },
+        { "type": "bit_lamp", "x": 192, "y": 116, "width": 66, "height": 44, "address": "[PLC1]M00010", "label_off": "待机", "label_on": "运行", "color_off": "#475569", "color_on": "#22C55E" },
+
+        { "type": "bit_switch", "x": 28, "y": 180, "width": 148, "height": 52, "address": "[PLC1]M00001", "action": "reverse", "lamp_enabled": true, "lamp_address": "[PLC1]M00011", "label_off": "2#辅泵 停止", "label_on": "2#辅泵 运行", "color_off": "#334155", "color_on": "#16A34A", "frame_color": "#94A3B8" },
+        { "type": "bit_lamp", "x": 192, "y": 184, "width": 66, "height": 44, "address": "[PLC1]M00011", "label_off": "待机", "label_on": "运行", "color_off": "#475569", "color_on": "#22C55E" },
+
+        { "type": "bit_switch", "x": 28, "y": 248, "width": 148, "height": 52, "address": "[PLC1]M00002", "action": "reverse", "lamp_enabled": true, "lamp_address": "[PLC1]M00012", "label_off": "加药泵 停止", "label_on": "加药泵 运行", "color_off": "#334155", "color_on": "#0284C7", "frame_color": "#94A3B8" },
+        { "type": "bit_lamp", "x": 192, "y": 252, "width": 66, "height": 44, "address": "[PLC1]M00012", "label_off": "停止", "label_on": "加药", "color_off": "#475569", "color_on": "#38BDF8" },
+
+        { "type": "bit_switch", "x": 28, "y": 324, "width": 230, "height": 52, "address": "[PLC1]M00005", "action": "reverse", "lamp_enabled": true, "lamp_address": "[PLC1]M00005", "label_off": "当前: 手动模式 (点此切自动)", "label_on": "当前: 全自动恒压 PID 模式", "color_off": "#D97706", "color_on": "#0284C7", "frame_color": "#F8FAFC" },
+        { "type": "bit_switch", "x": 28, "y": 396, "width": 110, "height": 48, "address": "[PLC1]M00020", "action": "momentary", "label": "故障复位", "color": "#DC2626", "frame_color": "#FCA5A5" },
+        { "type": "special_switch", "x": 148, "y": 396, "width": 110, "height": 48, "special_action": "window", "window_number": 1, "label": "系统复位弹窗", "color": "#7C3AED", "frame_color": "#DDD6FE" },
+
+        { "type": "rectangle", "x": 284, "y": 66, "width": 236, "height": 420, "fill_color": "#1E293B", "border_color": "#334155", "border_width": 1, "corner_length": 6 },
+        { "type": "text", "x": 298, "y": 76, "width": 210, "height": 24, "text": "水池与药箱液位监控", "fore_color": "#38BDF8", "font_size": 16 },
+        { "type": "bar_graph", "x": 308, "y": 116, "width": 82, "height": 268, "address": "[PLC1]D00104", "min": 0, "max": 100, "bg_color": "#0F172A", "frame_color": "#38BDF8" },
+        { "type": "text", "x": 308, "y": 392, "width": 82, "height": 22, "text": "清水池(%)", "fore_color": "#CBD5E1", "font_size": 14 },
+        { "type": "numeric_display", "x": 304, "y": 420, "width": 90, "height": 38, "address": "[PLC1]D00104", "digits": 3, "decimal_places": 0, "text_color": "#38BDF8", "bg_color": "#0F172A", "frame_color": "#475569" },
+
+        { "type": "bar_graph", "x": 416, "y": 116, "width": 82, "height": 268, "address": "[PLC1]D00106", "min": 0, "max": 100, "bg_color": "#0F172A", "frame_color": "#F59E0B" },
+        { "type": "text", "x": 416, "y": 392, "width": 82, "height": 22, "text": "药箱(%)", "fore_color": "#CBD5E1", "font_size": 14 },
+        { "type": "numeric_display", "x": 412, "y": 420, "width": 90, "height": 38, "address": "[PLC1]D00106", "digits": 3, "decimal_places": 0, "text_color": "#FBBF24", "bg_color": "#0F172A", "frame_color": "#475569" },
+
+        { "type": "rectangle", "x": 532, "y": 66, "width": 254, "height": 420, "fill_color": "#1E293B", "border_color": "#334155", "border_width": 1, "corner_length": 6 },
+        { "type": "text", "x": 546, "y": 76, "width": 220, "height": 24, "text": "核心工艺实时仪表", "fore_color": "#38BDF8", "font_size": 16 },
+
+        { "type": "text", "x": 548, "y": 116, "width": 220, "height": 22, "text": "管网出口压力 (MPa)", "fore_color": "#94A3B8", "font_size": 14 },
+        { "type": "numeric_display", "x": 548, "y": 140, "width": 220, "height": 46, "address": "[PLC1]D00100", "digits": 4, "decimal_places": 2, "text_color": "#22C55E", "bg_color": "#0F172A", "frame_color": "#22C55E" },
+
+        { "type": "text", "x": 548, "y": 202, "width": 220, "height": 22, "text": "瞬时供水流量 (m3/h)", "fore_color": "#94A3B8", "font_size": 14 },
+        { "type": "numeric_display", "x": 548, "y": 226, "width": 220, "height": 46, "address": "[PLC1]D00102", "digits": 4, "decimal_places": 1, "text_color": "#38BDF8", "bg_color": "#0F172A", "frame_color": "#38BDF8" },
+
+        { "type": "text", "x": 548, "y": 288, "width": 220, "height": 22, "text": "1#变频器频率 (Hz)", "fore_color": "#94A3B8", "font_size": 14 },
+        { "type": "numeric_display", "x": 548, "y": 312, "width": 220, "height": 46, "address": "[PLC1]D00108", "digits": 4, "decimal_places": 1, "text_color": "#FBBF24", "bg_color": "#0F172A", "frame_color": "#F59E0B" },
+
+        { "type": "text", "x": 548, "y": 374, "width": 220, "height": 22, "text": "出水余氯浓度 (mg/L)", "fore_color": "#94A3B8", "font_size": 14 },
+        { "type": "numeric_display", "x": 548, "y": 398, "width": 220, "height": 46, "address": "[PLC1]D00110", "digits": 4, "decimal_places": 2, "text_color": "#A78BFA", "bg_color": "#0F172A", "frame_color": "#8B5CF6" },
+
+        { "type": "rectangle", "x": 14, "y": 494, "width": 772, "height": 40, "fill_color": "#1E293B", "border_color": "#475569", "border_width": 1, "corner_length": 4 },
+        { "type": "bit_lamp", "x": 22, "y": 498, "width": 156, "height": 32, "address": "[PLC1]M00100", "label_off": "系统运行正常", "label_on": "存在故障报警", "color_off": "#16A34A", "color_on": "#DC2626" },
+        { "type": "text", "x": 188, "y": 506, "text": "监控状态: 三菱 SLMP 以太网通信就绪 | 报警块 Block 1 (8路联锁保护) 实时监测中", "fore_color": "#CBD5E1", "font_size": 14 },
+
+        { "type": "rectangle", "x": 0, "y": 542, "width": 800, "height": 58, "fill_color": "#0F2942", "border_color": "#334155", "border_width": 1 },
+        { "type": "screen_switch", "x": 16, "y": 550, "width": 182, "height": 42, "target_screen": 1, "label": "1. 工艺总览", "color": "#0284C7", "frame_color": "#7DD3FC" },
+        { "type": "screen_switch", "x": 210, "y": 550, "width": 182, "height": 42, "target_screen": 2, "label": "2. 参数设定", "color": "#1E293B", "frame_color": "#64748B" },
+        { "type": "screen_switch", "x": 404, "y": 550, "width": 182, "height": 42, "target_screen": 3, "label": "3. 趋势曲线", "color": "#1E293B", "frame_color": "#64748B" },
+        { "type": "screen_switch", "x": 598, "y": 550, "width": 186, "height": 42, "target_screen": 4, "label": "4. 报警中心", "color": "#1E293B", "frame_color": "#64748B" }
+      ]
+    },
+    {
+      "screen_type": "Base",
+      "screen_number": 2,
+      "title": "02_参数与配方设定",
+      "bg_color": "#0F172A",
+      "parts": [
+        { "type": "rectangle", "x": 0, "y": 0, "width": 800, "height": 54, "fill_color": "#0F2942", "border_color": "#38BDF8", "border_width": 2 },
+        { "type": "text", "x": 18, "y": 12, "width": 440, "height": 30, "text": "PID 恒压参数与运行配方设定", "fore_color": "#F8FAFC", "font_size": 20 },
+        { "type": "datetime_display", "x": 580, "y": 10, "width": 205, "height": 34, "show_date": true, "show_time": true, "text_color": "#38BDF8", "bg_color": "#0F2942" },
+
+        { "type": "rectangle", "x": 18, "y": 70, "width": 486, "height": 450, "fill_color": "#1E293B", "border_color": "#334155", "border_width": 1, "corner_length": 6 },
+        { "type": "text", "x": 36, "y": 82, "width": 320, "height": 26, "text": "工艺设定参数 (点击弹出小键盘输入)", "fore_color": "#38BDF8", "font_size": 16 },
+
+        { "type": "text", "x": 36, "y": 128, "width": 220, "height": 28, "text": "目标恒压设定 (0.10~1.00 MPa)", "fore_color": "#E2E8F0", "font_size": 15 },
+        { "type": "numeric_display", "x": 286, "y": 120, "width": 188, "height": 44, "address": "[PLC1]D00200", "digits": 4, "decimal_places": 2, "allow_input": true, "popup_keyboard": true, "input_min": 10, "input_max": 100, "text_color": "#F8FAFC", "bg_color": "#0F172A", "frame_color": "#38BDF8" },
+
+        { "type": "text", "x": 36, "y": 188, "width": 220, "height": 28, "text": "PID 比例增益 P (1~500)", "fore_color": "#E2E8F0", "font_size": 15 },
+        { "type": "numeric_display", "x": 286, "y": 180, "width": 188, "height": 44, "address": "[PLC1]D00202", "digits": 4, "decimal_places": 0, "allow_input": true, "popup_keyboard": true, "input_min": 1, "input_max": 500, "text_color": "#F8FAFC", "bg_color": "#0F172A", "frame_color": "#38BDF8" },
+
+        { "type": "text", "x": 36, "y": 248, "width": 220, "height": 28, "text": "PID 积分时间 I (1~999 s)", "fore_color": "#E2E8F0", "font_size": 15 },
+        { "type": "numeric_display", "x": 286, "y": 240, "width": 188, "height": 44, "address": "[PLC1]D00204", "digits": 4, "decimal_places": 0, "allow_input": true, "popup_keyboard": true, "input_min": 1, "input_max": 999, "text_color": "#F8FAFC", "bg_color": "#0F172A", "frame_color": "#38BDF8" },
+
+        { "type": "text", "x": 36, "y": 308, "width": 220, "height": 28, "text": "超压保护阈值 (MPa, 工程师级)", "fore_color": "#FDE047", "font_size": 15 },
+        { "type": "numeric_display", "x": 286, "y": 300, "width": 188, "height": 44, "address": "[PLC1]D00206", "digits": 4, "decimal_places": 2, "allow_input": true, "popup_keyboard": true, "input_min": 50, "input_max": 120, "security_level": 2, "text_color": "#FDE047", "bg_color": "#0F172A", "frame_color": "#F59E0B" },
+
+        { "type": "text", "x": 36, "y": 368, "width": 220, "height": 28, "text": "清水池低液位保护 (5~50 %)", "fore_color": "#E2E8F0", "font_size": 15 },
+        { "type": "numeric_display", "x": 286, "y": 360, "width": 188, "height": 44, "address": "[PLC1]D00208", "digits": 3, "decimal_places": 0, "allow_input": true, "popup_keyboard": true, "input_min": 5, "input_max": 50, "text_color": "#F8FAFC", "bg_color": "#0F172A", "frame_color": "#38BDF8" },
+
+        { "type": "text", "x": 36, "y": 430, "width": 220, "height": 28, "text": "当前运行批次编号 (ASCII)", "fore_color": "#E2E8F0", "font_size": 15 },
+        { "type": "text_display", "x": 286, "y": 428, "width": 168, "height": 30, "address": "[PLC1]D00220", "char_count": 6, "allow_input": true, "popup_keyboard": true, "text_color": "#38BDF8", "bg_color": "#0F172A", "frame_color": "#38BDF8" },
+
+        { "type": "rectangle", "x": 520, "y": 70, "width": 262, "height": 450, "fill_color": "#1E293B", "border_color": "#334155", "border_width": 1, "corner_length": 6 },
+        { "type": "text", "x": 538, "y": 82, "width": 220, "height": 26, "text": "快捷工况一键切换", "fore_color": "#38BDF8", "font_size": 16 },
+        { "type": "word_switch", "x": 538, "y": 130, "width": 226, "height": 64, "address": "[PLC1]D00200", "action": "write", "value": 45, "label": "标准供水模式 (0.45 MPa)", "color": "#0284C7", "frame_color": "#7DD3FC" },
+        { "type": "word_switch", "x": 538, "y": 216, "width": 226, "height": 64, "address": "[PLC1]D00200", "action": "write", "value": 65, "label": "高峰增压模式 (0.65 MPa)", "color": "#D97706", "frame_color": "#FDE047" },
+        { "type": "word_switch", "x": 538, "y": 302, "width": 226, "height": 64, "address": "[PLC1]D00200", "action": "write", "value": 30, "label": "夜间节能模式 (0.30 MPa)", "color": "#16A34A", "frame_color": "#86EFAC" },
+        { "type": "word_switch", "x": 538, "y": 396, "width": 106, "height": 54, "address": "[PLC1]D00200", "action": "add", "value": 5, "label": "压力 +0.05", "color": "#334155", "frame_color": "#94A3B8" },
+        { "type": "word_switch", "x": 658, "y": 396, "width": 106, "height": 54, "address": "[PLC1]D00200", "action": "subtract", "value": 5, "label": "压力 -0.05", "color": "#334155", "frame_color": "#94A3B8" },
+
+        { "type": "rectangle", "x": 0, "y": 542, "width": 800, "height": 58, "fill_color": "#0F2942", "border_color": "#334155", "border_width": 1 },
+        { "type": "screen_switch", "x": 16, "y": 550, "width": 182, "height": 42, "target_screen": 1, "label": "1. 工艺总览", "color": "#1E293B", "frame_color": "#64748B" },
+        { "type": "screen_switch", "x": 210, "y": 550, "width": 182, "height": 42, "target_screen": 2, "label": "2. 参数设定", "color": "#0284C7", "frame_color": "#7DD3FC" },
+        { "type": "screen_switch", "x": 404, "y": 550, "width": 182, "height": 42, "target_screen": 3, "label": "3. 趋势曲线", "color": "#1E293B", "frame_color": "#64748B" },
+        { "type": "screen_switch", "x": 598, "y": 550, "width": 186, "height": 42, "target_screen": 4, "label": "4. 报警中心", "color": "#1E293B", "frame_color": "#64748B" }
+      ]
+    },
+    {
+      "screen_type": "Base",
+      "screen_number": 3,
+      "title": "03_历史趋势曲线",
+      "bg_color": "#0F172A",
+      "parts": [
+        { "type": "rectangle", "x": 0, "y": 0, "width": 800, "height": 54, "fill_color": "#0F2942", "border_color": "#38BDF8", "border_width": 2 },
+        { "type": "text", "x": 18, "y": 12, "width": 440, "height": 30, "text": "供水压力 / 流量 / 液位 — 历史趋势监控", "fore_color": "#F8FAFC", "font_size": 20 },
+        { "type": "datetime_display", "x": 580, "y": 10, "width": 205, "height": 34, "show_date": true, "show_time": true, "text_color": "#38BDF8", "bg_color": "#0F2942" },
+
+        { "type": "historical_trend", "x": 18, "y": 70, "width": 764, "height": 356, "sampling_group": 1, "channel_count": 4, "min": 0, "max": 1000 },
+
+        { "type": "rectangle", "x": 18, "y": 440, "width": 764, "height": 86, "fill_color": "#1E293B", "border_color": "#334155", "border_width": 1, "corner_length": 6 },
+        { "type": "text", "x": 36, "y": 450, "width": 160, "height": 22, "text": "CH1 出口压力(MPa)", "fore_color": "#22C55E", "font_size": 14 },
+        { "type": "numeric_display", "x": 36, "y": 476, "width": 156, "height": 38, "address": "[PLC1]D00100", "digits": 4, "decimal_places": 2, "text_color": "#22C55E", "bg_color": "#0F172A" },
+
+        { "type": "text", "x": 220, "y": 450, "width": 160, "height": 22, "text": "CH2 实时流量(m3/h)", "fore_color": "#38BDF8", "font_size": 14 },
+        { "type": "numeric_display", "x": 220, "y": 476, "width": 156, "height": 38, "address": "[PLC1]D00102", "digits": 4, "decimal_places": 1, "text_color": "#38BDF8", "bg_color": "#0F172A" },
+
+        { "type": "text", "x": 404, "y": 450, "width": 160, "height": 22, "text": "CH3 清水池液位(%)", "fore_color": "#FBBF24", "font_size": 14 },
+        { "type": "numeric_display", "x": 404, "y": 476, "width": 156, "height": 38, "address": "[PLC1]D00104", "digits": 3, "decimal_places": 0, "text_color": "#FBBF24", "bg_color": "#0F172A" },
+
+        { "type": "text", "x": 588, "y": 450, "width": 160, "height": 22, "text": "CH4 变频频率(Hz)", "fore_color": "#A78BFA", "font_size": 14 },
+        { "type": "numeric_display", "x": 588, "y": 476, "width": 156, "height": 38, "address": "[PLC1]D00108", "digits": 4, "decimal_places": 1, "text_color": "#A78BFA", "bg_color": "#0F172A" },
+
+        { "type": "rectangle", "x": 0, "y": 542, "width": 800, "height": 58, "fill_color": "#0F2942", "border_color": "#334155", "border_width": 1 },
+        { "type": "screen_switch", "x": 16, "y": 550, "width": 182, "height": 42, "target_screen": 1, "label": "1. 工艺总览", "color": "#1E293B", "frame_color": "#64748B" },
+        { "type": "screen_switch", "x": 210, "y": 550, "width": 182, "height": 42, "target_screen": 2, "label": "2. 参数设定", "color": "#1E293B", "frame_color": "#64748B" },
+        { "type": "screen_switch", "x": 404, "y": 550, "width": 182, "height": 42, "target_screen": 3, "label": "3. 趋势曲线", "color": "#0284C7", "frame_color": "#7DD3FC" },
+        { "type": "screen_switch", "x": 598, "y": 550, "width": 186, "height": 42, "target_screen": 4, "label": "4. 报警中心", "color": "#1E293B", "frame_color": "#64748B" }
+      ]
+    },
+    {
+      "screen_type": "Base",
+      "screen_number": 4,
+      "title": "04_报警中心",
+      "bg_color": "#0F172A",
+      "parts": [
+        { "type": "rectangle", "x": 0, "y": 0, "width": 800, "height": 54, "fill_color": "#0F2942", "border_color": "#EF4444", "border_width": 2 },
+        { "type": "text", "x": 18, "y": 12, "width": 440, "height": 30, "text": "系统实时与历史报警中心 (Block 1)", "fore_color": "#FCA5A5", "font_size": 20 },
+        { "type": "datetime_display", "x": 580, "y": 10, "width": 205, "height": 34, "show_date": true, "show_time": true, "text_color": "#38BDF8", "bg_color": "#0F2942" },
+
+        { "type": "alarm_display", "x": 18, "y": 70, "width": 764, "height": 392, "mode": "history", "block": 1, "display_lines": 10 },
+
+        { "type": "bit_switch", "x": 18, "y": 476, "width": 180, "height": 50, "address": "[PLC1]M00020", "action": "momentary", "label": "PLC 故障联锁复位", "color": "#DC2626", "frame_color": "#FCA5A5" },
+        { "type": "special_switch", "x": 216, "y": 476, "width": 180, "height": 50, "special_action": "alarm", "alarm_action": 2, "label": "报警全部确认", "color": "#D97706", "frame_color": "#FDE047" },
+        { "type": "special_switch", "x": 414, "y": 476, "width": 180, "height": 50, "special_action": "alarm", "alarm_action": 4, "label": "清除历史报警", "color": "#475569", "frame_color": "#94A3B8" },
+
+        { "type": "rectangle", "x": 0, "y": 542, "width": 800, "height": 58, "fill_color": "#0F2942", "border_color": "#334155", "border_width": 1 },
+        { "type": "screen_switch", "x": 16, "y": 550, "width": 182, "height": 42, "target_screen": 1, "label": "1. 工艺总览", "color": "#1E293B", "frame_color": "#64748B" },
+        { "type": "screen_switch", "x": 210, "y": 550, "width": 182, "height": 42, "target_screen": 2, "label": "2. 参数设定", "color": "#1E293B", "frame_color": "#64748B" },
+        { "type": "screen_switch", "x": 404, "y": 550, "width": 182, "height": 42, "target_screen": 3, "label": "3. 趋势曲线", "color": "#1E293B", "frame_color": "#64748B" },
+        { "type": "screen_switch", "x": 598, "y": 550, "width": 186, "height": 42, "target_screen": 4, "label": "4. 报警中心", "color": "#DC2626", "frame_color": "#FCA5A5" }
+      ]
+    },
+    {
+      "screen_type": "Window",
+      "screen_number": 1,
+      "title": "W01_系统复位确认",
+      "bg_color": "#1E293B",
+      "width": 380,
+      "height": 210,
+      "parts": [
+        { "type": "rectangle", "x": 0, "y": 0, "width": 380, "height": 44, "fill_color": "#7F1D1D", "border_color": "#EF4444", "border_width": 2 },
+        { "type": "text", "x": 16, "y": 10, "width": 320, "height": 26, "text": "二次操作确认 — 系统复位", "fore_color": "#FFFFFF", "font_size": 16 },
+        { "type": "text", "x": 24, "y": 64, "width": 332, "height": 48, "text": "确认执行全系统联锁复位与泵组停机归零？", "fore_color": "#F8FAFC", "font_size": 15 },
+        { "type": "bit_switch", "x": 32, "y": 134, "width": 144, "height": 50, "address": "[PLC1]M00021", "action": "momentary", "label": "确认执行复位", "color": "#DC2626", "frame_color": "#FCA5A5" },
+        { "type": "special_switch", "x": 204, "y": 134, "width": 144, "height": 50, "special_action": "window", "window_number": 1, "label": "取消并返回", "color": "#475569", "frame_color": "#CBD5E1" }
+      ]
+    }
+  ]
+}
