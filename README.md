@@ -1,5 +1,12 @@
 # Pro-face GP-Pro EX Zero-GUI Headless MCP Server
 
+**English** | [简体中文](./README.zh-CN.md)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Pro-face HMI](https://img.shields.io/badge/Pro--face%20GP--Pro%20EX-231%20HMIs%20%7C%20132%20PLC%20Drivers-success.svg)](#key-capabilities)
+[![MCP Tools](https://img.shields.io/badge/MCP-22%20Tools%20%7C%203%20Resources%20%7C%203%20Prompts-0A66C2.svg)](#key-capabilities)
+[![Strict BYOI](https://img.shields.io/badge/Zero--GUI-Strict%20BYOI%20%7C%20Zero%20Lock%20Leaks-orange.svg)](#architecture)
+
 A production-grade, **100% Zero-GUI Headless** Model Context Protocol (MCP) Server for **Pro-face GP-Pro EX** (`.prx` / `.prxe`) industrial HMI engineering.
 
 Built with strict **BYOI (Bring Your Own Installation)**: zero proprietary Pro-face / Schneider Electric binaries are bundled. At runtime, the isolated `.NET Framework 4.8` x86 worker dynamically binds your locally installed GP-Pro EX V4.09+ engine inside a headless `AppDomain` (`MainWindowHandle == 0`, zero visible windows, zero modal popups).
@@ -100,6 +107,19 @@ $mcp = ".\src\ProfaceGppro.McpServer\bin\Release\net8.0\proface-gpproex-mcp.exe"
   - **Screens**: 4 Base Screens (`01_工艺总览`, `02_参数与配方设定`, `03_历史趋势曲线`, `04_报警中心`) + 1 Confirmation Window (`W01_系统复位确认`)
   - **Parts & Data**: 104 native parts, 14 PLC-bound Symbol Variables, 8 Bit Alarms (Block 1, ON-trigger, levels 1/2), Sampling Group 1 (5 continuous words, 120 occurrences, 1s constant cycle, SRAM backup), 6 bilingual Text Table entries
   - **Verification**: `0 Errors, 0 Warnings` in native `ao4` Error Check, `ExitCode=0` in `Designer.Frame.exe --convert`, visually verified in GP-Pro EX V4.09 GUI and offline `F12` simulator.
+
+---
+
+## Industrial Automation AI Ecosystem (`jkdodin2003`)
+
+| Repository | Domain & Capabilities |
+| --- | --- |
+| **[`proface-gpproex-mcp`](https://github.com/jkdodin2003/proface-gpproex-mcp)** *(This Repo)* | Zero-GUI Headless MCP & Skill for Pro-face GP-Pro EX (`.prx`/`.prxe`, 231 HMIs, 132 PLC drivers) |
+| **[`inovance-autoshop-mcp`](https://github.com/jkdodin2003/inovance-autoshop-mcp)** | Zero-GUI Headless MCP & Skill for Inovance AutoShop PLCs (`H5U`/`Easy`/`H3U`, 50+ models) |
+| **[`xinje-automation-mcp`](https://github.com/jkdodin2003/xinje-automation-mcp)** | Zero-GUI Headless MCP & Skill for Xinje PLC (`XDPPro` LD/C/ST) & TouchWin HMI (`.txp`) |
+| **[`eplan-electrical-schematic-skill`](https://github.com/jkdodin2003/eplan-electrical-schematic-skill)** | EPLAN Electric P8 (2.7–2.9 & 2022–2027) Native API Electrical Schematic Skill |
+| **[`autocad-electrical-schematic-skill`](https://github.com/jkdodin2003/autocad-electrical-schematic-skill)** | Headless AutoCAD / ACADE (2020–2027+) TrustedDWG Electrical Schematic & Cabinet Layout Skill |
+| **[`ai-ics-guide`](https://github.com/jkdodin2003/ai-ics-guide)** | Desktop AI ICS Playbook & Launcher (Tauri v2) for PLC / HMI / EPLAN / AutoCAD Engineers |
 
 ---
 
